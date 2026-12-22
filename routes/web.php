@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('landing');
+    return view('landing-premium');
 });
 
 Route::get('/portfolio/{username}', [PortfolioController::class, 'show'])

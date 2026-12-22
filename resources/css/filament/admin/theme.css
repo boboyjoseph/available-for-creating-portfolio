@@ -1,7 +1,6 @@
-@import '../../../../vendor/filament/filament/resources/css/theme.css';
-
-@source "../../../../app/Filament";
-@source "../../../../resources/views/filament";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
     --admin-ink: #17211b;

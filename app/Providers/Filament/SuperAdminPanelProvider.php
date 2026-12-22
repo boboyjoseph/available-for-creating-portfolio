@@ -29,7 +29,7 @@ class SuperAdminPanelProvider extends PanelProvider
             ->path('super-admin')
             ->login(SuperAdminLogin::class)
             ->brandName('Super Admin')
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->darkMode(false)
             ->colors([
                 'primary' => Color::Amber,
                 'gray' => Color::Slate,

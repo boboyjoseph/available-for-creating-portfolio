@@ -30,7 +30,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(AdminLogin::class)
             ->brandName('Portfolio Admin')
-            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->darkMode(false)
             ->colors([
                 'primary' => Color::Emerald,
                 'gray' => Color::Slate,

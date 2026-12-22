@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use HasFactory, Notifiable;
 
@@ -56,17 +58,16 @@ class User extends Authenticatable
         return $this->hasMany(Experience::class);
     }
 
-    public function domains()
+    public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasMany(Domain::class);
-    }
+        if (! $this->is_active) {
+            return false;
+        }
 
-    public function canAccessAdminPanel(\Filament\AdminPanel $adminpanel): bool
-    {
-        if ($adminpanel->getId() === 'admin')
-            {
-                return $this->is_super_admin === true;
-            }
-            return $this->is_active === true;
+        if ($panel->getId() === 'admin' || $panel->getId() === 'super-admin') {
+            return $this->is_super_admin === true;
+        }
+
+        return false;
     }
 }

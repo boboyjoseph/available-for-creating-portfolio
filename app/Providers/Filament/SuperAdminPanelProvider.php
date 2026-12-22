@@ -24,8 +24,9 @@ class SuperAdminPanelProvider extends PanelProvider
     public function panel(Panel $panel): Panel
     {
         return $panel
-            ->id('super Admin')
-            ->path('super Admin')
+            ->id('super-admin')
+            ->path('super-admin')
+            ->login()
             ->colors([
                 'primary' => Color::Amber,
             ])

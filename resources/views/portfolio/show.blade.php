@@ -27,7 +27,7 @@
         <section class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-5 sm:py-16 lg:grid-cols-[240px_1fr] lg:gap-10 lg:py-24">
             <div class="mx-auto w-40 sm:w-52 lg:mx-0 lg:w-full">
                 @if ($user->avatar)
-                    <img src="{{ asset('storage/'.$user->avatar) }}" alt="{{ $user->name }}" class="aspect-square w-full rounded-lg object-cover">
+                    <img src="{{ route('portfolio.asset', ['path' => $user->avatar]) }}" alt="{{ $user->name }}" class="aspect-square w-full rounded-lg object-cover">
                 @else
                     <div class="flex aspect-square w-full items-center justify-center rounded-lg bg-[#d9dfd5] text-5xl font-bold">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -70,7 +70,7 @@
                         @foreach ($projects as $project)
                             <article class="border border-[#17211b]/10 bg-white p-6">
                                 @if ($project->thumbnail)
-                                    <img src="{{ asset('storage/'.$project->thumbnail) }}" alt="{{ $project->title }}" class="mb-5 aspect-video w-full rounded object-cover">
+                                    <img src="{{ route('portfolio.asset', ['path' => $project->thumbnail]) }}" alt="{{ $project->title }}" class="mb-5 aspect-video w-full rounded object-cover">
                                 @endif
                                 <div class="flex items-start justify-between gap-4">
                                     <h3 class="text-xl font-bold">{{ $project->title }}</h3>

@@ -60,7 +60,13 @@
                 </div>
                 <div>
                     <label for="avatar" class="text-sm font-medium text-gray-700">Avatar</label>
+                    @if ($user->avatar)
+                        <img src="{{ route('portfolio.asset', ['path' => $user->avatar]) }}" alt="Current profile photo" class="mb-3 mt-2 h-20 w-20 rounded-full border border-gray-200 object-cover">
+                    @else
+                        <p class="mb-2 mt-1 text-xs text-gray-500">No profile photo uploaded yet.</p>
+                    @endif
                     <input id="avatar" name="avatar" type="file" accept="image/*" class="mt-1 block w-full text-sm">
+                    <p class="mt-1 text-xs text-gray-500">Choose a JPG, PNG, or WebP image up to 2 MB.</p>
                 </div>
                 <div></div>
                 @foreach (['github' => 'GitHub', 'linkedin' => 'LinkedIn', 'website' => 'Website'] as $field => $label)

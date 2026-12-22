@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PortfolioAssetController;
 use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserPortfolioController;
@@ -16,6 +17,10 @@ Route::get('/', function () {
 Route::get('/portfolio/{username}', [PortfolioController::class, 'show'])
     ->where('username', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('portfolio.show');
+
+Route::get('/portfolio-assets/{path}', [PortfolioAssetController::class, 'show'])
+    ->where('path', '.*')
+    ->name('portfolio.asset');
 
 Route::post('/portfolio/{username}/messages', [MessageController::class, 'store'])
     ->where('username', '[a-z0-9]+(?:-[a-z0-9]+)*')

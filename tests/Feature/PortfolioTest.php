@@ -6,6 +6,7 @@ use App\Models\Message;
 use App\Models\User;
 use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PortfolioTest extends TestCase
@@ -132,5 +133,17 @@ class PortfolioTest extends TestCase
             'id' => $message->id,
             'is_read' => false,
         ]);
+    }
+
+    public function test_portfolio_asset_route_serves_public_disk_files_without_a_storage_link(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('avatars/test-avatar.jpg', 'avatar-image-content');
+
+        $this->get('/portfolio-assets/avatars/test-avatar.jpg')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $this->get('/portfolio-assets/avatars/missing.jpg')->assertNotFound();
     }
 }

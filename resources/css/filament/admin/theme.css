@@ -1,0 +1,92 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source "../../../../app/Filament";
+@source "../../../../resources/views/filament";
+
+:root {
+    --admin-ink: #17211b;
+    --admin-paper: #f4f1ea;
+    --admin-green: #315744;
+}
+
+body {
+    background:
+        linear-gradient(rgba(23, 33, 27, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(23, 33, 27, 0.035) 1px, transparent 1px),
+        var(--admin-paper);
+    background-size: 32px 32px;
+}
+
+.fi-simple-layout {
+    min-height: 100vh;
+    background: transparent;
+}
+
+.fi-simple-main {
+    width: min(440px, calc(100% - 32px));
+}
+
+.fi-simple-main-ctn {
+    border: 1px solid rgba(23, 33, 27, 0.12);
+    border-radius: 8px;
+    background: rgba(255, 254, 249, 0.96);
+    box-shadow: 0 24px 70px rgba(23, 33, 27, 0.12);
+}
+
+.fi-logo {
+    font-family: Georgia, serif;
+    letter-spacing: 0;
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid rgba(23, 33, 27, 0.08);
+}
+
+.fi-sidebar-nav {
+    gap: 4px;
+}
+
+.fi-sidebar-item-button {
+    min-height: 44px;
+    border-radius: 6px;
+}
+
+.fi-sidebar-item-active .fi-sidebar-item-button {
+    background: rgba(49, 87, 68, 0.11);
+}
+
+.fi-topbar {
+    border-bottom: 1px solid rgba(23, 33, 27, 0.08);
+    background: rgba(244, 241, 234, 0.92);
+    backdrop-filter: blur(12px);
+}
+
+.fi-main {
+    background: transparent;
+}
+
+.fi-ta-ctn,
+.fi-section,
+.fi-wi-stats-overview-stat {
+    border-radius: 8px;
+}
+
+.fi-input,
+.fi-select-input,
+.fi-textarea {
+    min-height: 44px;
+}
+
+@media (max-width: 640px) {
+    .fi-simple-main {
+        width: calc(100% - 24px);
+    }
+
+    .fi-simple-main-ctn {
+        padding: 20px;
+    }
+
+    .fi-page {
+        padding-inline: 12px;
+    }
+}

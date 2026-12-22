@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PortfolioAssetController;
 use App\Http\Controllers\PortfolioController;
@@ -13,6 +14,14 @@ Route::get('/', function () {
         ? view('landing-premium')
         : view('landing');
 });
+
+Route::get('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('admin.logout.compat');
+
+Route::get('/super-admin/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('super-admin.logout.compat');
 
 Route::get('/portfolio/{username}', [PortfolioController::class, 'show'])
     ->where('username', '[a-z0-9]+(?:-[a-z0-9]+)*')

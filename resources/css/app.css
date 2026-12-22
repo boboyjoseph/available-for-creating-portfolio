@@ -277,3 +277,56 @@ input[type="checkbox"] {
         padding: 18px;
     }
 }
+
+@keyframes landing-rise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes landing-float {
+    0%, 100% {
+        transform: translateY(0) rotate(-0.4deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(0.4deg);
+    }
+}
+
+main section:first-of-type > div:first-child {
+    animation: landing-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+main section:first-of-type > div:last-child {
+    animation: landing-rise 850ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both,
+               landing-float 7s 1s ease-in-out infinite;
+}
+
+body a,
+body button {
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+body a:hover,
+body button:hover {
+    transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

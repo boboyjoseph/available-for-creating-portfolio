@@ -19,7 +19,9 @@
             </style>
         @endif
     </head>
-    <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
+    <body>
+        <template id="legacy-welcome">
+            <div class="legacy-welcome">
         <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
             @if (Route::has('login'))
                 <nav class="flex items-center justify-end gap-4">
@@ -273,5 +275,51 @@
         @if (Route::has('login'))
             <div class="h-14.5 hidden lg:block"></div>
         @endif
+            </div>
+        </template>
+
+        <div class="home-shell">
+            <nav class="home-nav" aria-label="Primary navigation">
+                <a class="home-brand" href="{{ url('/') }}">Portfolio Studio</a>
+                <div class="home-actions">
+                    @auth
+                        <a href="{{ url('/dashboard') }}">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}">Sign in</a>
+                        @if (Route::has('register'))
+                            <a class="home-primary" href="{{ route('register') }}">Create portfolio</a>
+                        @endif
+                    @endauth
+                </div>
+            </nav>
+
+            <main class="home-main">
+                <div>
+                    <p class="home-kicker">Your work, clearly presented</p>
+                    <h1 class="home-title">Build a portfolio that feels like you.</h1>
+                    <p class="home-copy">Create a polished public profile, organize your projects and skills, and share one clean link wherever opportunities begin.</p>
+                    <div class="home-cta">
+                        @auth
+                            <a class="home-primary" href="{{ url('/dashboard/portfolio') }}">Manage my portfolio</a>
+                            @if (auth()->user()->username)
+                                <a href="{{ route('portfolio.show', auth()->user()->username) }}">View public page</a>
+                            @endif
+                        @else
+                            <a class="home-primary" href="{{ route('register') }}">Create your portfolio</a>
+                            <a href="{{ route('login') }}">Sign in</a>
+                        @endauth
+                    </div>
+                </div>
+
+                <div class="home-preview" aria-hidden="true">
+                    <div class="preview-card">
+                        <span>Featured portfolio</span>
+                        <strong>Work with clarity.</strong>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="home-footer">Portfolio Studio - Public profiles, projects, skills, and experience.</footer>
+        </div>
     </body>
 </html>

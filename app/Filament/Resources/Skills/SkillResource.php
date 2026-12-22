@@ -9,6 +9,7 @@ use App\Filament\Resources\Skills\Schemas\SkillForm;
 use App\Filament\Resources\Skills\Tables\SkillsTable;
 use App\Models\Skill;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -18,7 +19,11 @@ class SkillResource extends Resource
 {
     protected static ?string $model = Skill::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBolt;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Portfolio';
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -52,10 +57,10 @@ class SkillResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        if (auth()->user()?->is_super_admin) {
+        if (Filament::auth()->user()?->is_super_admin) {
             return $query;
         }
 
-        return $query->where('user_id', auth()->id());
+        return $query->where('user_id', Filament::auth()->id());
     }
 }

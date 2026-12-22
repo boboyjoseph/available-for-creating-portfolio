@@ -9,6 +9,7 @@ use App\Filament\Resources\Experiences\Schemas\ExperienceForm;
 use App\Filament\Resources\Experiences\Tables\ExperiencesTable;
 use App\Models\Experience;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -18,7 +19,11 @@ class ExperienceResource extends Resource
 {
     protected static ?string $model = Experience::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Portfolio';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'company';
 
@@ -52,10 +57,10 @@ class ExperienceResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        if (auth()->user()?->is_super_admin) {
+        if (Filament::auth()->user()?->is_super_admin) {
             return $query;
         }
-        
-        return $query->where('user_id', auth()->id());
+
+        return $query->where('user_id', Filament::auth()->id());
     }
 }

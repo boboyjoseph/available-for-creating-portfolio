@@ -11,6 +11,7 @@ use App\Filament\Resources\Projects\Schemas\ProjectInfolist;
 use App\Filament\Resources\Projects\Tables\ProjectsTable;
 use App\Models\Project;
 use BackedEnum;
+use Filament\Facades\Filament;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,6 +22,10 @@ class ProjectResource extends Resource
     protected static ?string $model = Project::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Portfolio';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -60,10 +65,10 @@ class ProjectResource extends Resource
     {
         $query = parent::getEloquentQuery();
 
-        if (auth()->user()?->is_super_admin) {
+        if (Filament::auth()->user()?->is_super_admin) {
             return $query;
         }
-        
-        return $query->where('user_id', auth()->id());
+
+        return $query->where('user_id', Filament::auth()->id());
     }
 }

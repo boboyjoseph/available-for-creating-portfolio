@@ -88,7 +88,7 @@ class UserPortfolioController extends Controller
             'slug' => $slug,
             'description' => $validated['description'] ?? null,
             'thumbnail' => $thumbnail,
-            'tech_stack' => $validated['tech_stack']
+            'tech_stack' => ! empty($validated['tech_stack'])
                 ? array_values(array_filter(array_map('trim', explode(',', $validated['tech_stack']))))
                 : [],
             'live_url' => $validated['live_url'] ?? null,
@@ -106,6 +106,42 @@ class UserPortfolioController extends Controller
         $project->delete();
 
         return back()->with('status', 'project-deleted');
+    }
+
+    public function updateProject(Request $request, Project $project): RedirectResponse
+    {
+        abort_unless($project->user_id === $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'live_url' => ['nullable', 'url', 'max:255'],
+            'repo_url' => ['nullable', 'url', 'max:255'],
+            'tech_stack' => ['nullable', 'string', 'max:255'],
+            'is_featured' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'thumbnail' => ['nullable', 'image', 'max:2048'],
+        ]);
+
+        $project->fill([
+            'title' => $validated['title'],
+            'description' => $validated['description'] ?? null,
+            'tech_stack' => ! empty($validated['tech_stack'])
+                ? array_values(array_filter(array_map('trim', explode(',', $validated['tech_stack']))))
+                : [],
+            'live_url' => $validated['live_url'] ?? null,
+            'repo_url' => $validated['repo_url'] ?? null,
+            'is_featured' => $request->boolean('is_featured'),
+            'sort_order' => $validated['sort_order'] ?? 0,
+        ]);
+
+        if ($request->hasFile('thumbnail')) {
+            $project->thumbnail = $request->file('thumbnail')->store('project-thumbnails', 'public');
+        }
+
+        $project->save();
+
+        return back()->with('status', 'project-updated');
     }
 
     public function storeSkill(Request $request): RedirectResponse
@@ -133,6 +169,23 @@ class UserPortfolioController extends Controller
         $skill->delete();
 
         return back()->with('status', 'skill-deleted');
+    }
+
+    public function updateSkill(Request $request, Skill $skill): RedirectResponse
+    {
+        abort_unless($skill->user_id === $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'string', 'max:50'],
+            'proficiency' => ['required', 'integer', 'min:1', 'max:100'],
+            'icon' => ['nullable', 'string', 'max:255'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $skill->update($validated);
+
+        return back()->with('status', 'skill-updated');
     }
 
     public function storeExperience(Request $request): RedirectResponse
@@ -164,5 +217,30 @@ class UserPortfolioController extends Controller
         $experience->delete();
 
         return back()->with('status', 'experience-deleted');
+    }
+
+    public function updateExperience(Request $request, Experience $experience): RedirectResponse
+    {
+        abort_unless($experience->user_id === $request->user()->id, 403);
+
+        $validated = $request->validate([
+            'company' => ['required', 'string', 'max:255'],
+            'role' => ['required', 'string', 'max:255'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'is_current' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $experience->update([
+            ...$validated,
+            'is_current' => $request->boolean('is_current'),
+            'end_date' => $request->boolean('is_current') ? null : ($validated['end_date'] ?? null),
+            'sort_order' => $validated['sort_order'] ?? 0,
+        ]);
+
+        return back()->with('status', 'experience-updated');
     }
 }

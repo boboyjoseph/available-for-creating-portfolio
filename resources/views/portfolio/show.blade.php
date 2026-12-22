@@ -161,6 +161,44 @@
                 @endif
             </section>
         @endif
+        <section class="border-t border-[#17211b]/10 bg-[#17211b] text-white">
+            <div class="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-5 lg:grid-cols-[0.75fr_1.25fr] lg:py-20">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-[0.18em] text-[#b6c0b4]">Get in touch</p>
+                    <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Have a project or opportunity?</h2>
+                    <p class="mt-4 max-w-md leading-7 text-[#d1d7ce]">Send a note directly to {{ $user->name }}. Your message will appear in their private inbox.</p>
+                </div>
+
+                <form method="POST" action="{{ route('portfolio.messages.store', $user->username) }}" class="grid gap-4 rounded-lg bg-[#fffef9] p-5 text-[#17211b] sm:grid-cols-2 sm:p-6">
+                    @csrf
+                    @if (session('contact-status'))
+                        <p role="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 sm:col-span-2">{{ session('contact-status') }}</p>
+                    @endif
+                    @if ($errors->any())
+                        <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2">Please check the contact form fields.</div>
+                    @endif
+                    <div>
+                        <label for="sender_name" class="text-sm font-bold">Your name</label>
+                        <input id="sender_name" name="sender_name" value="{{ old('sender_name') }}" required class="mt-2 block min-h-11 w-full rounded-md border-[#17211b]/20 bg-white" placeholder="Jane Dela Cruz">
+                    </div>
+                    <div>
+                        <label for="sender_email" class="text-sm font-bold">Email address</label>
+                        <input id="sender_email" name="sender_email" type="email" value="{{ old('sender_email') }}" required class="mt-2 block min-h-11 w-full rounded-md border-[#17211b]/20 bg-white" placeholder="jane@example.com">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="subject" class="text-sm font-bold">Subject</label>
+                        <input id="subject" name="subject" value="{{ old('subject') }}" class="mt-2 block min-h-11 w-full rounded-md border-[#17211b]/20 bg-white" placeholder="Project inquiry">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="body" class="text-sm font-bold">Message</label>
+                        <textarea id="body" name="body" rows="5" required class="mt-2 block w-full rounded-md border-[#17211b]/20 bg-white" placeholder="Tell me about the work you have in mind.">{{ old('body') }}</textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="min-h-12 w-full rounded-md bg-[#d95f42] px-5 py-3 text-sm font-extrabold text-white sm:w-auto">Send message</button>
+                    </div>
+                </form>
+            </div>
+        </section>
     </main>
 
     <footer class="border-t border-[#17211b]/10">

@@ -12,7 +12,33 @@
 
     <div class="mx-auto max-w-7xl space-y-6 px-3 py-6 sm:px-6 sm:py-10 lg:px-8">
         @if (session('status'))
-            <div class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">Portfolio updated.</div>
+            @php
+                $statusMessage = match (session('status')) {
+                    'portfolio-updated' => 'Profile saved successfully.',
+                    'project-added' => 'Project added to your portfolio.',
+                    'project-updated' => 'Project changes saved.',
+                    'project-deleted' => 'Project removed from your portfolio.',
+                    'skill-added' => 'Skill added to your portfolio.',
+                    'skill-updated' => 'Skill changes saved.',
+                    'skill-deleted' => 'Skill removed from your portfolio.',
+                    'experience-added' => 'Experience added to your portfolio.',
+                    'experience-updated' => 'Experience changes saved.',
+                    'experience-deleted' => 'Experience removed from your portfolio.',
+                    default => 'Your portfolio has been updated.',
+                };
+            @endphp
+            <div role="status" class="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ $statusMessage }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div role="alert" class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p class="font-semibold">Please check these fields:</p>
+                <ul class="mt-2 list-inside list-disc">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
 
         <section class="rounded-lg border border-gray-200 bg-white p-6">
@@ -91,12 +117,28 @@
             @if ($projects->isNotEmpty())
                 <div class="mt-8 space-y-3">
                     @foreach ($projects as $project)
-                        <div class="flex items-center justify-between gap-4 rounded-md border border-gray-200 px-4 py-3">
-                            <div><div class="font-semibold">{{ $project->title }}</div><div class="text-sm text-gray-500">{{ implode(', ', $project->tech_stack ?? []) }}</div></div>
-                            <form method="POST" action="{{ route('portfolio.projects.destroy', $project) }}">
-                                @csrf @method('DELETE')
-                                <button class="text-sm font-semibold text-red-700">Delete</button>
-                            </form>
+                        <div class="rounded-md border border-gray-200 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="min-w-0"><div class="font-semibold">{{ $project->title }}</div><div class="text-sm text-gray-500">{{ implode(', ', $project->tech_stack ?? []) }}</div></div>
+                                <details class="group">
+                                    <summary class="min-h-11 cursor-pointer list-none rounded-md border border-gray-300 px-4 py-2 text-center text-sm font-semibold text-gray-700">Edit</summary>
+                                    <form method="POST" action="{{ route('portfolio.projects.update', $project) }}" enctype="multipart/form-data" class="mt-4 grid w-full gap-4 border-t border-gray-100 pt-4 sm:grid-cols-2">
+                                        @csrf @method('PUT')
+                                        <input name="title" value="{{ $project->title }}" required aria-label="Project title" class="rounded-md border-gray-300">
+                                        <input name="tech_stack" value="{{ implode(', ', $project->tech_stack ?? []) }}" aria-label="Technologies" placeholder="Laravel, Vue" class="rounded-md border-gray-300">
+                                        <textarea name="description" rows="3" aria-label="Project description" placeholder="Description" class="rounded-md border-gray-300 sm:col-span-2">{{ $project->description }}</textarea>
+                                        <input name="live_url" type="url" value="{{ $project->live_url }}" aria-label="Live URL" placeholder="Live URL" class="rounded-md border-gray-300">
+                                        <input name="repo_url" type="url" value="{{ $project->repo_url }}" aria-label="Repository URL" placeholder="Repository URL" class="rounded-md border-gray-300">
+                                        <input name="thumbnail" type="file" accept="image/*" aria-label="Replace project thumbnail" class="text-sm sm:col-span-2">
+                                        <input name="sort_order" type="number" min="0" value="{{ $project->sort_order }}" aria-label="Sort order" class="rounded-md border-gray-300">
+                                        <label class="flex items-center gap-2 text-sm"><input name="is_featured" type="checkbox" value="1" @checked($project->is_featured) class="rounded border-gray-300">Featured project</label>
+                                        <div class="sm:col-span-2"><button class="min-h-11 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white">Save changes</button></div>
+                                    </form>
+                                    <form method="POST" action="{{ route('portfolio.projects.destroy', $project) }}" onsubmit="return confirm('Delete this project?')" class="mt-2">
+                                        @csrf @method('DELETE')<button class="min-h-10 px-2 text-sm font-semibold text-red-700">Delete project</button>
+                                    </form>
+                                </details>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -118,9 +160,28 @@
                 </form>
                 <div class="mt-6 space-y-2">
                     @foreach ($skills as $skill)
-                        <div class="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                            <span>{{ $skill->icon }} {{ $skill->name }} - {{ $skill->proficiency }}%</span>
-                            <form method="POST" action="{{ route('portfolio.skills.destroy', $skill) }}">@csrf @method('DELETE')<button class="text-red-700">Delete</button></form>
+                        <div class="rounded-md border p-3">
+                            <div class="flex items-center justify-between gap-3 text-sm">
+                                <span>{{ $skill->icon }} {{ $skill->name }} - {{ $skill->proficiency }}%</span>
+                                <details>
+                                    <summary class="min-h-10 cursor-pointer list-none rounded border px-3 py-2 text-center font-semibold">Edit</summary>
+                                    <form method="POST" action="{{ route('portfolio.skills.update', $skill) }}" class="mt-3 grid gap-3 border-t pt-3">
+                                        @csrf @method('PUT')
+                                        <input name="name" value="{{ $skill->name }}" required aria-label="Skill name" class="rounded-md border-gray-300">
+                                        <select name="category" aria-label="Skill category" class="rounded-md border-gray-300">
+                                            @foreach (['backend' => 'Backend', 'frontend' => 'Frontend', 'mobile' => 'Mobile', 'database' => 'Database', 'devops' => 'DevOps', 'design' => 'Design', 'tools' => 'Tools', 'other' => 'Other'] as $value => $label)
+                                                <option value="{{ $value }}" @selected($skill->category === $value)>{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                        <input name="proficiency" type="number" min="1" max="100" value="{{ $skill->proficiency }}" required aria-label="Proficiency" class="rounded-md border-gray-300">
+                                        <input name="icon" value="{{ $skill->icon }}" aria-label="Icon" placeholder="Icon or emoji" class="rounded-md border-gray-300">
+                                        <button class="min-h-11 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white">Save skill</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('portfolio.skills.destroy', $skill) }}" onsubmit="return confirm('Delete this skill?')" class="mt-2">
+                                        @csrf @method('DELETE')<button class="min-h-10 px-2 text-sm font-semibold text-red-700">Delete skill</button>
+                                    </form>
+                                </details>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -140,9 +201,29 @@
                 </form>
                 <div class="mt-6 space-y-2">
                     @foreach ($experiences as $experience)
-                        <div class="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                            <span><strong>{{ $experience->role }}</strong> - {{ $experience->company }}</span>
-                            <form method="POST" action="{{ route('portfolio.experiences.destroy', $experience) }}">@csrf @method('DELETE')<button class="text-red-700">Delete</button></form>
+                        <div class="rounded-md border p-3">
+                            <div class="flex items-center justify-between gap-3 text-sm">
+                                <span><strong>{{ $experience->role }}</strong> - {{ $experience->company }}</span>
+                                <details>
+                                    <summary class="min-h-10 cursor-pointer list-none rounded border px-3 py-2 text-center font-semibold">Edit</summary>
+                                    <form method="POST" action="{{ route('portfolio.experiences.update', $experience) }}" class="mt-3 grid gap-3 border-t pt-3">
+                                        @csrf @method('PUT')
+                                        <input name="company" value="{{ $experience->company }}" required aria-label="Company" class="rounded-md border-gray-300">
+                                        <input name="role" value="{{ $experience->role }}" required aria-label="Role" class="rounded-md border-gray-300">
+                                        <input name="location" value="{{ $experience->location }}" aria-label="Location" placeholder="Location" class="rounded-md border-gray-300">
+                                        <textarea name="description" rows="3" aria-label="Description" placeholder="Description" class="rounded-md border-gray-300">{{ $experience->description }}</textarea>
+                                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                            <input name="start_date" type="date" value="{{ $experience->start_date->format('Y-m-d') }}" required aria-label="Start date" class="rounded-md border-gray-300">
+                                            <input name="end_date" type="date" value="{{ $experience->end_date?->format('Y-m-d') }}" aria-label="End date" class="rounded-md border-gray-300">
+                                        </div>
+                                        <label class="flex items-center gap-2 text-sm"><input name="is_current" type="checkbox" value="1" @checked($experience->is_current) class="rounded border-gray-300">Currently working here</label>
+                                        <button class="min-h-11 rounded-md bg-gray-900 px-4 py-2 text-sm font-semibold text-white">Save experience</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('portfolio.experiences.destroy', $experience) }}" onsubmit="return confirm('Delete this experience?')" class="mt-2">
+                                        @csrf @method('DELETE')<button class="min-h-10 px-2 text-sm font-semibold text-red-700">Delete experience</button>
+                                    </form>
+                                </details>
+                            </div>
                         </div>
                     @endforeach
                 </div>

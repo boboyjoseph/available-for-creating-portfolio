@@ -7,10 +7,11 @@
 
     <div class="py-12">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-lg border border-gray-200 bg-white p-6"><div class="text-3xl font-bold">{{ $projectCount }}</div><div class="mt-1 text-sm text-gray-500">Projects</div></div>
                 <div class="rounded-lg border border-gray-200 bg-white p-6"><div class="text-3xl font-bold">{{ $skillCount }}</div><div class="mt-1 text-sm text-gray-500">Skills</div></div>
                 <div class="rounded-lg border border-gray-200 bg-white p-6"><div class="text-3xl font-bold">{{ $experienceCount }}</div><div class="mt-1 text-sm text-gray-500">Experiences</div></div>
+                <a href="{{ route('messages.index') }}" class="rounded-lg border border-gray-200 bg-white p-6 no-underline"><div class="text-3xl font-bold">{{ $unreadMessageCount }}</div><div class="mt-1 text-sm text-gray-500">Unread messages</div></a>
             </div>
 
             <div class="rounded-lg border border-gray-200 bg-white p-6">
